@@ -1,284 +1,224 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>壁纸控制中心</title>
-    <style>
-        :root {
-            --bg-color: #121212;
-            --card-bg: #1c1c1c;
-            --text-main: #f0f0f0;
-            --text-sub: #888;
-            --border-color: #333;
-            --accent: #ffffff;
-            --btn-border: #444;
-            --btn-hover-bg: #333;
-        }
-
-        body { 
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
-            padding: 40px; 
-            background: var(--bg-color); 
-            color: var(--text-main);
-            letter-spacing: 0.5px;
-        }
-
-        h1 { 
-            margin-bottom: 40px; 
-            font-weight: 200; 
-            text-transform: uppercase; 
-            letter-spacing: 4px;
-            font-size: 1.5rem;
-            border-left: 2px solid var(--accent);
-            padding-left: 15px;
-            text-align: left;
-        }
-
-        .display-list { 
-            display: flex; 
-            flex-direction: column; 
-            gap: 20px; 
-        }
-
-        .display-card { 
-            background: var(--card-bg); 
-            padding: 20px; 
-            border: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: border-color 0.3s ease;
-        }
-        
-        .display-card:hover { 
-            border-color: #555; 
-        }
-
-        .display-left {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-        }
-
-        .preview-box {
-            width: 140px;
-            height: 79px; /* 16:9 ratio approx */
-            background: #000;
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #444;
-            font-size: 0.7em;
-            text-transform: uppercase;
-        }
-
-        .preview-media {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.8;
-        }
-
-        .display-info { 
-            font-weight: 300; 
-            font-size: 0.9em; 
-        }
-        .display-info div:first-child {
-            font-weight: 500;
-            margin-bottom: 6px;
-            color: var(--accent);
-        }
-
-        .controls { 
-            display: flex; 
-            gap: 12px; 
-        }
-
-        /* Tech/Cyber Button Style */
-        button {
-            background: transparent;
-            border: 1px solid var(--btn-border);
-            color: #aaa;
-            padding: 6px 14px;
-            cursor: pointer;
-            font-size: 11px;
-            text-transform: uppercase;
-            font-weight: 600;
-            letter-spacing: 1px;
-            transition: all 0.2s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        button::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 2px;
-            height: 100%;
-            background: currentColor;
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-
-        button:hover { 
-            color: #fff;
-            border-color: #666;
-            background: rgba(255,255,255,0.05);
-        }
-
-        button:hover::before {
-            opacity: 1;
-        }
-
-        /* Distinctive Hover Colors */
-        .btn-img:hover { color: #4facfe; border-color: #4facfe; }
-        .btn-img:hover::before { background: #4facfe; }
-
-        .btn-vid:hover { color: #43e97b; border-color: #43e97b; }
-        .btn-vid:hover::before { background: #43e97b; }
-
-        .btn-html:hover { color: #fa709a; border-color: #fa709a; }
-        .btn-html:hover::before { background: #fa709a; }
-
-        .btn-hist { 
-            border-style: dashed; 
-            opacity: 0.8;
-        }
-        .btn-hist:hover { color: #fff; border-color: #fff; border-style: solid; }
-
-        .btn-online {
-            border-color: #b388ff;
-            color: #b388ff;
-        }
-        .btn-online:hover {
-            background: #b388ff;
-            color: #fff;
-        }
-        .btn-online:hover::before { background: #b388ff; }
-
-
-        /* Modal Styles */
-        dialog {
-            border: 1px solid #444;
-            background: #1a1a1a;
-            color: #fff;
-            border-radius: 0;
-            padding: 30px;
-            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
-            width: 80%;
-            max-width: 900px; /* Wider for gallery */
-        }
-        
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            overflow-x: auto;
-            border-bottom: 1px solid #333;
-            padding-bottom: 10px;
-        }
-        .tab-btn {
-            background: transparent;
-            border: none;
-            color: #666;
-            cursor: pointer;
-            padding: 8px 12px;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-        .tab-btn.active {
-            color: #fff;
-            border-bottom: 2px solid #fff;
-        }
-        .tab-btn:hover { color: #fff; }
-        .tab-btn::before { display: none; }
-
-        .online-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 15px;
-            max-height: 60vh;
-            overflow-y: auto;
-            padding-right: 5px;
-        }
-        .online-item {
-            position: relative;
-            cursor: pointer;
-            border: 1px solid #333;
-            height: 120px;
-            overflow: hidden;
-            transition: all 0.2s;
-        }
-        .online-item:hover {
-            border-color: #b388ff;
-            transform: translateY(-2px);
-        }
-        .online-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s;
-        }
-        .online-item:hover img {
-            transform: scale(1.1);
-        }
-        .online-info {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 4px 8px;
-            font-size: 10px;
-            transform: translateY(100%); /* hidden */
-            transition: transform 0.2s;
-        }
-        .online-item:hover .online-info {
-            transform: translateY(0);
-        }
-        .loading-overlay {
-            position: absolute;
-            top:0; left:0; width:100%; height:100%;
-            background: rgba(0,0,0,0.5);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 12px; font-weight: bold;
-            display: none;
-        }
-        .online-item.loading .loading-overlay { display: flex; }
-    </style>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: https: http: data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: https: http: data: blob:; media-src 'self' file: https: http: data: blob:; frame-src file: https: http: about:;">
+    <title>Wallpaper Mac — 壁纸控制中心</title>
+    <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
-    <h1>壁纸管理</h1>
-    <div id="display-list" class="display-list">
-        <!-- Displays will be injected here -->
-    </div>
+    <!-- macOS Custom Titlebar -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="brand">
+                <span class="brand-title">Wallpaper Mac</span>
+                <span id="status-pill" class="status-pill running">
+                    <span class="status-dot"></span>
+                    <span id="status-text">运行中</span>
+                </span>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <button id="btn-toggle-pause" class="tool-btn" type="button" title="暂停或恢复动态壁纸">
+                <span class="btn-icon" id="icon-pause">⏸</span>
+                <span id="label-pause">暂停</span>
+            </button>
+            <button id="btn-toggle-mute" class="tool-btn" type="button" title="全局静音开关">
+                <span class="btn-icon" id="icon-mute">🔇</span>
+                <span id="label-mute">已静音</span>
+            </button>
+            <button id="btn-refresh-displays" class="tool-btn" type="button" title="重新检测并同步显示器">
+                <span class="btn-icon">↻</span>
+                <span>刷新屏幕</span>
+            </button>
+            <button id="btn-open-settings" class="tool-btn accent" type="button" title="偏好设置与缓存管理">
+                <span class="btn-icon">⚙</span>
+                <span>设置</span>
+            </button>
+        </div>
+    </header>
 
-    <!-- History Dialog -->
-    <dialog id="history-modal">
-        <button class="history-close" onclick="closeHistory()">×</button>
-        <h2>
-            历史记录
-            <button class="btn-clear" onclick="clearHistory()">清空历史</button>
-        </h2>
+    <!-- Main Workspace -->
+    <main class="main-container">
+        <section class="section-header">
+            <div>
+                <h1>显示器壁纸管理</h1>
+                <p class="section-subtitle">为每个屏幕单独配置图片、视频、本地 HTML 或在线网页壁纸，也支持直接将本地文件拖拽到卡片上。</p>
+            </div>
+            <div class="section-meta" id="display-summary"></div>
+        </section>
+
+        <section id="display-list" class="display-list">
+            <div class="empty-state">正在读取显示器信息...</div>
+        </section>
+
+        <!-- Dynamic Lock Screen Section -->
+        <section class="section-header section-spacer">
+            <div>
+                <h1>动态锁屏配置</h1>
+                <p class="section-subtitle">直接对接 macOS 原生系统锁屏通道（按 ⌃⌘Q / 苹果菜单「锁定屏幕」即时动态播放），仅支持视频壁纸，免管理员权限。</p>
+            </div>
+            <div class="section-meta" id="lockscreen-status-meta"></div>
+        </section>
+
+        <section id="lockscreen-section" class="lockscreen-section"></section>
+    </main>
+
+    <!-- History Modal -->
+    <dialog id="history-modal" class="modal modal-wide">
+        <div class="modal-header">
+            <div>
+                <h2>历史记录</h2>
+                <p id="history-subtitle" class="modal-subtitle"></p>
+            </div>
+            <div class="modal-header-actions">
+                <input id="history-search" class="search-input" type="search" placeholder="搜索文件名或路径..." autocomplete="off">
+                <button id="btn-clear-history" class="btn danger-outline" type="button">清空历史</button>
+                <button class="modal-close" data-close-modal="history-modal" type="button" aria-label="关闭">×</button>
+            </div>
+        </div>
         <div id="history-content" class="history-grid"></div>
     </dialog>
 
-    <!-- Online Gallery Dialog -->
-    <dialog id="online-modal">
-        <button class="history-close" onclick="closeOnline()">×</button>
-        <h2>在线图库</h2>
-        <div class="tabs" id="online-tabs">
-            <!-- Tabs injected by JS -->
+    <!-- Online Gallery Modal -->
+    <dialog id="online-modal" class="modal modal-xl">
+        <div class="modal-header">
+            <div>
+                <h2>在线图库</h2>
+                <p id="online-subtitle" class="modal-subtitle">精选高清静态与动态壁纸，支持断点外复用缓存</p>
+            </div>
+            <div class="modal-header-actions">
+                <input id="online-search" class="search-input" type="search" placeholder="搜索角色、游戏或标题..." autocomplete="off">
+                <div class="segmented" id="online-type-filter">
+                    <button class="seg-btn active" data-type="all" type="button">全部</button>
+                    <button class="seg-btn" data-type="video" type="button">动态视频</button>
+                    <button class="seg-btn" data-type="image" type="button">静态壁纸</button>
+                </div>
+                <button class="modal-close" data-close-modal="online-modal" type="button" aria-label="关闭">×</button>
+            </div>
         </div>
-        <div id="online-content" class="online-grid"></div>
+        <div class="tabs" id="online-tabs"></div>
+        <div id="online-scroll" class="online-scroll">
+            <div id="online-content" class="online-grid"></div>
+            <div id="online-sentinel" class="online-sentinel"></div>
+        </div>
     </dialog>
+
+    <!-- Web URL Modal -->
+    <dialog id="url-modal" class="modal modal-sm">
+        <div class="modal-header">
+            <div>
+                <h2>设置网页壁纸</h2>
+                <p class="modal-subtitle">输入任意 http:// 或 https:// 网页或媒体直链地址</p>
+            </div>
+            <button class="modal-close" data-close-modal="url-modal" type="button" aria-label="关闭">×</button>
+        </div>
+        <form id="url-form" class="form-stack">
+            <label class="field">
+                <span>网页或媒体地址 (URL)</span>
+                <input id="url-input" type="url" placeholder="https://example.com/clock" required autocomplete="off">
+            </label>
+            <label class="field">
+                <span>显示名称（可选）</span>
+                <input id="url-title-input" type="text" placeholder="例如：极简翻页时钟" autocomplete="off">
+            </label>
+            <div class="form-actions">
+                <button class="btn ghost" data-close-modal="url-modal" type="button">取消</button>
+                <button class="btn primary" type="submit">应用壁纸</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Settings Modal -->
+    <dialog id="settings-modal" class="modal modal-md">
+        <div class="modal-header">
+            <div>
+                <h2>偏好设置</h2>
+                <p class="modal-subtitle">节能策略、macOS 系统集成与磁盘缓存管理</p>
+            </div>
+            <button class="modal-close" data-close-modal="settings-modal" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="settings-body">
+            <div class="settings-group">
+                <h3>节能与播放</h3>
+                <label class="setting-row">
+                    <div>
+                        <div class="setting-title">使用电池供电时自动暂停动态壁纸</div>
+                        <div class="setting-desc">拔掉电源时自动暂停视频解码，插回电源后恢复播放</div>
+                    </div>
+                    <input id="setting-pause-battery" class="switch" type="checkbox">
+                </label>
+                <label class="setting-row">
+                    <div>
+                        <div class="setting-title">锁屏或休眠时自动暂停</div>
+                        <div class="setting-desc">屏幕锁定或系统休眠期间停止视频渲染，降低后台功耗</div>
+                    </div>
+                    <input id="setting-pause-lock" class="switch" type="checkbox">
+                </label>
+            </div>
+
+            <div class="settings-group">
+                <h3>系统行为</h3>
+                <label class="setting-row">
+                    <div>
+                        <div class="setting-title">开机自启动</div>
+                        <div class="setting-desc">登录 macOS 时自动在后台启动并恢复上次壁纸</div>
+                    </div>
+                    <input id="setting-launch-login" class="switch" type="checkbox">
+                </label>
+                <label class="setting-row">
+                    <div>
+                        <div class="setting-title">仅菜单栏运行（隐藏 Dock 图标）</div>
+                        <div class="setting-desc">隐藏程序坞图标，可随时通过顶部菜单栏图标打开控制中心</div>
+                    </div>
+                    <input id="setting-hide-dock" class="switch" type="checkbox">
+                </label>
+                <label class="setting-row">
+                    <div>
+                        <div class="setting-title">允许桌面壁纸响应鼠标交互</div>
+                        <div class="setting-desc">开启后交互式 HTML 壁纸可接收点击事件（关闭时完全穿透不干扰桌面图标）</div>
+                    </div>
+                    <input id="setting-interactive-html" class="switch" type="checkbox">
+                </label>
+            </div>
+
+            <div class="settings-group">
+                <h3>磁盘缓存</h3>
+                <div class="cache-panel">
+                    <div class="cache-metrics">
+                        <div>
+                            <div class="cache-label">当前缓存占用</div>
+                            <div id="cache-total-value" class="cache-value">--</div>
+                        </div>
+                        <div>
+                            <div class="cache-label">可清理闲置缓存</div>
+                            <div id="cache-unused-value" class="cache-value muted">--</div>
+                        </div>
+                    </div>
+                    <div class="cache-actions">
+                        <button id="btn-open-cache-dir" class="btn ghost" type="button">在 Finder 中打开</button>
+                        <button id="btn-cleanup-cache" class="btn primary" type="button">清理未使用缓存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Custom Confirmation Modal -->
+    <dialog id="confirm-modal" class="modal modal-xs">
+        <div class="modal-header">
+            <h2 id="confirm-title">确认操作</h2>
+            <button class="modal-close" id="confirm-close-x" type="button" aria-label="关闭">×</button>
+        </div>
+        <p id="confirm-message" class="confirm-message"></p>
+        <div class="form-actions">
+            <button id="confirm-cancel" class="btn ghost" type="button">取消</button>
+            <button id="confirm-ok" class="btn danger" type="button">确定</button>
+        </div>
+    </dialog>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <script src="dashboard.js"></script>
 </body>
