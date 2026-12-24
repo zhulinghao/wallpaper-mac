@@ -1,135 +1,98 @@
-# Wallpaper Mac — Electron macOS Dynamic Wallpaper Engine
+# Wallpaper Mac v2.0 (Pure Native macOS)
 
-A lightweight, native-feeling macOS dynamic wallpaper engine built with Electron. Supports images, looping videos, local HTML projects, and live web URLs across multiple monitors and macOS Spaces.
+轻量、极速、零 Electron 的 **纯原生 macOS 动态壁纸与动态锁屏引擎**，基于 **Swift 6 + SwiftUI + AppKit + AVFoundation + CryptoKit** 构建。
 
-## Core Features
+> **为什么重构为纯原生 v2.0？**
+> - **体积暴减 97.7%**：Universal（`arm64 + x86_64`）完整 `.app` 仅 **~4 MB**，`.dmg` 仅 **~2.4 MB**，`.zip` 仅 **~1.9 MB**（对比 v1.1.0 Electron 版约 105 MiB）。
+> - **进程与内存大幅瘦身**：单进程运行，脱离 Chromium 多进程开销，视频桌面直连 `AVPlayerLayer` 硬件解码，支持逐屏全屏遮挡自动暂停。
+> - **100% 无缝升级**：直接读写 v1.1.0 同路径配置与缓存（`~/Library/Application Support/wallpaper-mac/`），原有壁纸、历史记录、在线缓存与锁屏备份零迁移成本。
 
-- **Modern Control Center**: Native macOS hidden-inset dark UI with real-time 16:9 previews, drag-and-drop wallpaper assignment, per-display scaling (`cover` / `contain` / `fill`), video volume & playback rate controls, and one-click sync across all screens.
-- **Rich Media Support**:
-  - **Images**: JPG, JPEG, PNG, GIF, WebP, AVIF, BMP, SVG.
-  - **Videos**: MP4, WebM, MKV, MOV, M4V with smooth fade-in, volume control, and speed adjustment.
-  - **HTML & Web URLs**: Load local HTML projects in place (preserving relative CSS/JS/assets) or set any `http(s)://` webpage as an interactive wallpaper.
-- **True macOS Desktop & Multi-Space Experience**:
-  - Covers all macOS Spaces (`setVisibleOnAllWorkspaces`) with click-through desktop windows by default (optional HTML mouse interaction toggle).
-  - Hot-plug display sync with automatic cleanup of disconnected monitor windows.
-  - Native Retina Template menu bar icon with quick controls (Pause/Resume, Global Mute, Dynamic Lock Screen, Launch at Login, Menu-bar-only Dock hide).
-- **Native Dynamic Video Lock Screen (macOS Aerial Channel)**:
-  - Dedicated video-only Lock Screen configuration with **Follow Primary Video** or **Custom Lock Screen Video** mode and playback speed control.
-  - Works directly with macOS system lock (`Ctrl + Cmd + Q` / Apple menu → Lock Screen) without `sudo`: allocates an unused official Aerial slot in user-space `~/Library/Application Support/com.apple.wallpaper/aerials/`, encodes clean single-track Closed-GOP HEVC `.mov`, stamps native `SourceURL`/`LastETag` attributes, recycles `WallpaperAgent` after unlock to prevent repeat-lock black screens, and supports one-click lossless restoration.
-- **Smart Power Saving**: Automatically pauses dynamic video decoding on battery power, screen lock, system sleep, and pauses Dashboard previews when the window is hidden or minimized.
-- **Fast Online Gallery & Streaming Cache**:
-  - Incremental infinite-scroll rendering, category counts, instant search, and Static/Video filtering across 1,900+ wallpapers.
-  - Streaming downloads with real-time progress bar, cancellation, idle timeout, and content/URL hash cache deduplication.
-  - Built-in cache statistics and one-click cleanup for unused files.
+---
 
-## Installation & Usage
+## ✨ 核心特性
 
-1. Install dependencies:
-   ```bash
-   pnpm install
-   ```
+- **🎬 原生硬件加速视频壁纸**
+  - 基于 `AVQueuePlayer` + `AVPlayerLooper` + `AVPlayerLayer` 硬件直出，原生无缝循环、支持独立音量、全局静音、`0.25x–2.0x` 倍速与缩放模式（铺满 / 适应 / 拉伸），且不会阻止 macOS 自动息屏。
+  - 原生支持 `MP4 / MOV / M4V`；拖入 `WebM / MKV` 时如本机已安装 `ffmpeg`，会自动转码并去重缓存为 `.mp4`。
+- **🖼️ 高清静态与动态图壁纸**
+  - 原生支持 `JPG / PNG / WebP / HEIC / AVIF / GIF`，静态图直出 `CALayer`，动图 GIF 支持节能暂停。
+- **🌐 网页 / HTML 壁纸（零常驻开销）**
+  - 控制中心、图库、视频与图片渲染 **100% 原生 SwiftUI / AppKit，完全不依赖 WebView**。
+  - 仅在用户主动设置本地 `.html` 或在线 `http(s)` 网页壁纸时，按需挂载 macOS 系统自带的 `WKWebView`（零打包体积，不用零内存）。
+- **🔒 macOS 原生动态视频锁屏（免管理员密码）**
+  - 原 `lockscreen-helper` 已直接整合进主程序（无额外子进程 CLI），接入 macOS 用户态 Aerial 通道，原生支持 **`⌃⌘Q`** / 苹果菜单「锁定屏幕」动态播放。
+  - 锁屏仅针对视频生效，支持自动转码 Closed-GOP HEVC（`.mov`）、写入原生 `SourceURL` / `LastETag` 扩展属性、解锁后自动重置 `WallpaperAgent` 防止连续锁屏黑屏，以及首次修改前无损备份与一键还原。
+- **🖥️ 多显示器与多桌面 (Spaces) 原生支持**
+  - 自动监听显示器热插拔与分辨率变化，窗口精确锚定在 `desktopWindow + 1`（桌面图标之下、系统壁纸之上），覆盖全部桌面空间并支持直接拖拽文件到显示器卡片。
+- **🔋 智能节能**
+  - 电池供电自动暂停（`IOKit.ps` 实时监听）
+  - 锁屏 / 休眠自动暂停（`DistributedNotificationCenter` + `NSWorkspace`）
+  - 全屏应用遮挡逐屏自动暂停（`NSWindow.occlusionState`）
+- **🎨 内置在线图库与本地缓存管理**
+  - 内置 1,934 条精选高清静态与动态壁纸（含《影之刃零》4K 动态视频、《绝区零》《原神》《崩坏：星穹铁道》《鸣潮》），支持分类筛选、关键词搜索、增量加载、流式进度下载与 SHA-256 去重缓存复用。
 
-2. Start the application:
-   ```bash
-   pnpm start
-   ```
+---
 
-3. Run unit tests:
-   ```bash
-   pnpm test
-   ```
+## 🛠️ 环境要求与本地开发
 
-4. Build macOS distributables (`.dmg` / `.zip` in `dist/`):
-   ```bash
-   pnpm run build
-   ```
+- **运行环境**：macOS 14.0 (Sonoma) 及以上，支持 Apple Silicon (`arm64`) 与 Intel (`x86_64`)。
+- **开发工具**：Swift 5.10+ / Xcode 15.3+（命令行工具即可，无需手建 `.xcodeproj`）。
 
-## Troubleshooting
+### 常用命令
 
-### 1. "App is damaged" or "can't be opened" error
+```bash
+# 运行单元测试
+swift test
 
-Because unsigned builds are quarantined by macOS Gatekeeper, run the following command in Terminal after moving the app to `/Applications`:
+# 开发态直接运行
+swift run WallpaperMac
+
+# 构建 Universal (arm64 + x86_64) .app、.dmg 与 .zip（输出至 dist/）
+./scripts/build-app.sh
+
+# 仅构建当前架构 .app（跳过 dmg/zip，适合快速本地调试）
+ARCH_MODE=native PACKAGE_ARTIFACTS=0 ./scripts/build-app.sh
+```
+
+> 如需刷新在线画廊数据（可选，需要 Node.js 18+）：
+> ```bash
+> node scripts/crawler.js --pages=3
+> ```
+
+---
+
+## ⚠️ 未签名应用首次打开说明
+
+由于项目未使用付费 Apple 开发者证书公证，首次从 `.dmg` / `.zip` 安装打开时可能触发 macOS Gatekeeper 提示。将 `Wallpaper Mac.app` 拖入 `/Applications` 后，在终端执行：
 
 ```bash
 sudo xattr -rd com.apple.quarantine /Applications/"Wallpaper Mac.app"
-```
-
-### 2. Updating the Online Wallpaper Library
-
-Run the built-in crawler script to fetch fresh HD wallpapers from Miyoushe and merge them into `src/online-wallpapers.json`:
-
-```bash
-pnpm run crawl
-# Optional: specify number of pages per game (default 3)
-node src/crawler.js --pages=5
 ```
 
 ---
 
-# Wallpaper Mac — macOS 动态壁纸引擎
+## 📁 工程结构
 
-一个基于 Electron 构建的轻量级 macOS 动态壁纸引擎，支持将图片、视频、本地 HTML 项目及在线网页设置为桌面壁纸，深度适配多显示器与 macOS 多桌面（Spaces）。
-
-## 核心功能
-
-- **现代化控制中心**：采用 macOS 原生风格暗色界面，提供 16:9 实时预览、本地文件直接拖拽到显示器卡片设置、单屏缩放模式（填充 / 适应 / 拉伸）、视频独立音量与倍速调节、一键同步至全部屏幕。
-- **丰富的媒体支持**：
-  - **图片**：支持 JPG、JPEG、PNG、GIF、WebP、AVIF、BMP、SVG。
-  - **视频**：支持 MP4、WebM、MKV、MOV、M4V，支持平滑淡入切换、全局/单屏静音与倍速播放。
-  - **HTML / 网页 URL**：支持本地 HTML 项目原位加载（不破坏同目录相对引用的 CSS/JS/资源），也支持直接输入 `http(s)://` 网页地址作为交互壁纸。
-- **macOS 原生桌面体验**：
-  - 全桌面空间（Spaces）覆盖，默认鼠标穿透不干扰桌面图标与右键操作（可在设置中按需开启 HTML 桌面鼠标交互）。
-  - 自动监听显示器热插拔与分辨率变化，及时回收断开显示器的后台窗口并同步刷新界面。
-  - 原生 Retina Template 菜单栏图标（自动适配浅色/深色菜单栏），支持暂停/恢复、全局静音、一键动态锁屏、开机自启与仅菜单栏运行（隐藏 Dock 图标）。
-- **原生动态视频锁屏（直接支持 `⌃⌘Q`）**：
-  - 独立「动态锁屏配置」板块，仅支持视频壁纸，提供「跟随主屏视频」或「独立指定视频」模式与播放倍速调节。
-  - 直接对接 macOS 用户态原生 Aerial 通道（免管理员密码）：自动分配未下载的官方槽位、转码纯净单轨 Closed-GOP HEVC `.mov` 并写入原生 `SourceURL` / `LastETag` 扩展属性；每次解锁后自动重置 `WallpaperAgent` 确保连续多次锁屏不黑屏，关闭或点击还原可一键无损恢复系统原配置。
-- **智能节能降耗**：
-  - 支持电池供电、锁屏、系统休眠时自动暂停动态视频解码，插回电源或解锁后自动恢复。
-  - 控制中心窗口关闭/最小化时自动暂停预览区视频，避免后台双重解码耗电。
-- **高速在线图库与流式缓存**：
-  - 内置 1,900+ 精选游戏与动漫壁纸，支持关键词实时搜索、静态/动态筛选与增量分页滚动加载，流畅不卡顿。
-  - 流式下载不占大内存，支持实时进度条、随时取消与按内容/URL 哈希自动去重复用。
-  - 内置磁盘缓存统计、一键清理未使用的闲置缓存及在 Finder 中快速打开缓存目录。
-
-## 安装与运行
-
-1. 安装依赖：
-   ```bash
-   pnpm install
-   ```
-
-2. 启动应用：
-   ```bash
-   pnpm start
-   ```
-
-3. 运行单元测试：
-   ```bash
-   pnpm test
-   ```
-
-4. 打包 macOS 应用（产物位于 `dist/` 目录）：
-   ```bash
-   pnpm run build
-   ```
-
-## 常见问题 (Troubleshooting)
-
-### 1. 提示“应用已损坏”或“无法打开”
-
-如果未签名打包的应用被 macOS Gatekeeper 拦截，请在终端中执行：
-
-```bash
-sudo xattr -rd com.apple.quarantine /Applications/"Wallpaper Mac.app"
+```text
+Package.swift
+Sources/
+  WallpaperMacCore/         # 纯 Swift 核心库（可独立单测）
+    Models/                 # 配置、显示器、图库与状态模型（兼容 v1 JSON）
+    Utils/                  # URL/类型校验、文件名清洗、字节格式化
+    Services/               # ConfigStore / CacheManager / LockScreenManager / OnlineGalleryService
+    Resources/              # online-wallpapers.json
+  WallpaperMac/             # macOS 原生应用入口
+    App/                    # AppDelegate（单实例、菜单栏 NSStatusItem、窗口托管）
+    Engine/                 # DesktopWallpaperWindow / DesktopWindowManager / SystemPowerMonitor
+    State/                  # AppState (@Observable 状态协调)
+    UI/                     # 纯 SwiftUI 控制中心（显示器/锁屏/图库/历史/设置）
+Tests/
+  WallpaperMacCoreTests/    # XCTest 单元测试
+scripts/
+  build-app.sh              # Universal 编译、图标生成、签名与 DMG/ZIP 打包脚本
+  crawler.js                # 可选在线图库更新脚本
 ```
 
-### 2. 更新在线壁纸库
+## 📄 开源协议
 
-运行内置爬虫脚本从米游社抓取最新高清壁纸并原子合并写入 `src/online-wallpapers.json`：
-
-```bash
-pnpm run crawl
-# 可选：自定义每个游戏的抓取页数（默认 3 页）
-node src/crawler.js --pages=5
-```
+MIT License
